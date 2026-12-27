@@ -14,7 +14,6 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Переливающийся тёмный фон */
   #bg {
     position: fixed; inset: 0;
     background: linear-gradient(135deg, #0a0a1a, #1a0a2e, #0a1a2e, #2e0a1a);
@@ -28,7 +27,14 @@
     100% { background-position: 0% 50%; filter: hue-rotate(0deg); }
   }
 
-  /* Слой со снегом (падает сверху) */
+  /* Слой салюта */
+  #fireworks {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Слой падающего снега */
   #snowCanvas {
     position: fixed; inset: 0;
     z-index: 2;
@@ -39,29 +45,22 @@
   #snowGround {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    height: 90px;
-    z-index: 3;
+    height: 110px;
+    z-index: 4;
     pointer-events: none;
   }
-  #snowGround svg {
-    width: 100%; height: 100%;
-    display: block;
+  #snowGround svg { width: 100%; height: 100%; display: block; }
+
+  /* Текстовые слои выше снега, но сугробы поверх самого низа */
+  #story, #final {
+    z-index: 5;
   }
 
-  #fireworks {
-    position: fixed; inset: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  /* Экран с кнопкой "Открой" */
   #openScreen {
     position: fixed; inset: 0;
     z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
     background: radial-gradient(circle at center, #1a1030 0%, #05050c 100%);
     transition: opacity 1.2s ease, visibility 1.2s ease;
     cursor: pointer;
@@ -81,30 +80,24 @@
     50%      { transform: scale(1.08); opacity: 1; }
   }
 
-  /* Контейнер текста */
   #story {
     position: fixed; inset: 0;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6vw 6vw 120px 6vw;
-    opacity: 0;
-    transition: opacity 1s ease;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6vw 6vw 130px 6vw;
+    opacity: 0; transition: opacity 1s ease;
+    pointer-events: none;
   }
   #story.visible { opacity: 1; }
 
   #storyText {
     max-width: 900px;
     text-align: center;
-    color: #ffffff;
+    color: #fff;
     font-size: clamp(1.1rem, 3.2vw, 2rem);
     line-height: 1.7;
-    letter-spacing: 0.02em;
-    text-shadow: 0 0 18px rgba(255, 255, 255, 0.35), 0 0 40px rgba(180, 120, 255, 0.35);
+    text-shadow: 0 0 18px rgba(255,255,255,0.35), 0 0 40px rgba(180,120,255,0.35);
   }
 
-  /* Появление строк */
   .line {
     opacity: 0;
     transform: translateY(25px) scale(0.98);
@@ -119,17 +112,12 @@
     filter: blur(0);
   }
 
-  /* Финальный экран */
   #final {
     position: fixed; inset: 0;
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 5vw 5vw 130px 5vw;
-    opacity: 0;
-    visibility: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 5vw 5vw 140px 5vw;
+    opacity: 0; visibility: hidden;
     transition: opacity 1.5s ease, visibility 1.5s ease;
     text-align: center;
     pointer-events: none;
@@ -153,8 +141,8 @@
   }
 
   #hint {
-    position: fixed; bottom: 100px; left: 0; right: 0;
-    z-index: 7;
+    position: fixed; bottom: 120px; left: 0; right: 0;
+    z-index: 6;
     text-align: center;
     color: rgba(255,255,255,0.45);
     font-size: 0.8rem;
@@ -164,6 +152,24 @@
     pointer-events: none;
   }
   #hint.visible { opacity: 1; }
+
+  /* Кнопка звука */
+  #soundBtn {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    z-index: 20;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+    transition: background 0.3s ease;
+  }
+  #soundBtn:hover { background: rgba(255,255,255,0.3); }
 </style>
 </head>
 <body>
@@ -172,12 +178,11 @@
 <canvas id="fireworks"></canvas>
 <canvas id="snowCanvas"></canvas>
 
-<!-- Сугробы внизу -->
 <div id="snowGround">
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
     <path fill="rgba(255,255,255,0.92)"
       d="M0,70 C120,40 260,95 400,65 C540,35 680,90 820,60 C960,30 1100,85 1240,55 C1330,35 1400,60 1440,50 L1440,120 L0,120 Z"/>
-    <path fill="rgba(235,245,255,0.55)"
+    <path fill="rgba(235,245,255,0.6)"
       d="M0,95 C160,70 300,110 480,90 C660,70 820,105 1000,85 C1180,65 1320,95 1440,80 L1440,120 L0,120 Z"/>
   </svg>
 </div>
@@ -195,52 +200,46 @@
 </div>
 
 <div id="hint">нажми на экран — салют и музыка</div>
+<button id="soundBtn" title="Звук">🔊</button>
 
 <script>
-/* ================== СНЕГ (падает сверху) ================== */
+/* ================== СНЕГ ================== */
 const snowCanvas = document.getElementById('snowCanvas');
 const snowCtx = snowCanvas.getContext('2d');
-let SW, SH;
+let SW = window.innerWidth;
+let SH = window.innerHeight;
+
 function resizeSnow() {
   SW = snowCanvas.width = window.innerWidth;
   SH = snowCanvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resizeSnow);
-resizeSnow();
 
 const snowflakes = [];
-const SNOW_COUNT = 140;
-
 function createSnow() {
   snowflakes.length = 0;
-  for (let i = 0; i < SNOW_COUNT; i++) {
+  const count = Math.min(180, Math.floor((SW * SH) / 9000));
+  for (let i = 0; i < count; i++) {
     snowflakes.push({
       x: Math.random() * SW,
       y: Math.random() * SH,
       r: 1 + Math.random() * 3,
-      speedY: 0.4 + Math.random() * 1.2,
-      speedX: (Math.random() - 0.5) * 0.6,
+      speedY: 0.5 + Math.random() * 1.5,
+      speedX: (Math.random() - 0.5) * 0.7,
       drift: Math.random() * Math.PI * 2,
-      driftSpeed: 0.01 + Math.random() * 0.02,
-      alpha: 0.4 + Math.random() * 0.6
+      driftSpeed: 0.01 + Math.random() * 0.025,
+      alpha: 0.5 + Math.random() * 0.5
     });
   }
 }
-createSnow();
-window.addEventListener('resize', createSnow);
 
 function drawSnow() {
   snowCtx.clearRect(0, 0, SW, SH);
-  snowflakes.forEach(f => {
+  for (const f of snowflakes) {
     f.drift += f.driftSpeed;
-    f.x += f.speedX + Math.sin(f.drift) * 0.4;
+    f.x += f.speedX + Math.sin(f.drift) * 0.5;
     f.y += f.speedY;
 
-    // когда снежинка уходит вниз — возвращаем наверх
-    if (f.y > SH + 5) {
-      f.y = -5;
-      f.x = Math.random() * SW;
-    }
+    if (f.y > SH + 5) { f.y = -5; f.x = Math.random() * SW; }
     if (f.x < -5) f.x = SW + 5;
     if (f.x > SW + 5) f.x = -5;
 
@@ -251,23 +250,33 @@ function drawSnow() {
     snowCtx.shadowBlur = 8;
     snowCtx.shadowColor = 'rgba(200, 230, 255, 0.9)';
     snowCtx.fill();
-  });
+  }
   snowCtx.globalAlpha = 1;
   snowCtx.shadowBlur = 0;
   requestAnimationFrame(drawSnow);
 }
+
+window.addEventListener('resize', () => {
+  resizeSnow();
+  createSnow();
+});
+
+resizeSnow();
+createSnow();
 drawSnow();
 
-/* ================== САЛЮТ / ФЕЙЕРВЕРК ================== */
+/* ================== САЛЮТ ================== */
 const canvas = document.getElementById('fireworks');
 const ctx = canvas.getContext('2d');
-let W, H;
-function resize() {
+let W = window.innerWidth;
+let H = window.innerHeight;
+
+function resizeFireworks() {
   W = canvas.width = window.innerWidth;
   H = canvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resize);
-resize();
+window.addEventListener('resize', resizeFireworks);
+resizeFireworks();
 
 let particles = [];
 let rockets = [];
@@ -302,11 +311,10 @@ class Rocket {
   }
   explode() {
     const count = 60 + Math.floor(Math.random() * 40);
-    const baseColor = this.color;
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count;
       const speed = 2 + Math.random() * 5;
-      particles.push(new Particle(this.x, this.y, angle, speed, baseColor));
+      particles.push(new Particle(this.x, this.y, angle, speed, this.color));
     }
     flash = { x: this.x, y: this.y, r: 0, max: 90, alpha: 0.9 };
   }
@@ -395,80 +403,86 @@ function startAutoFireworks() {
   }, 650);
 }
 
-/* ================== МУЗЫКА (Web Audio API) ================== */
+/* ================== МУЗЫКА ================== */
 let audioCtx = null;
-let musicStarted = false;
+let soundOn = true;
 let musicTimer = null;
+let melodyPlaying = false;
 
 function initAudio() {
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-// Простая новогодняя мелодия (Jingle Bells / колокольчики)
 function playNote(freq, startTime, duration, gainValue, type) {
+  if (!audioCtx || !soundOn) return;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type || 'sine';
   osc.frequency.value = freq;
   osc.connect(gain);
   gain.connect(audioCtx.destination);
-
-  gain.gain.setValueAtTime(0, startTime);
-  gain.gain.linearRampToValueAtTime(gainValue, startTime + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(gainValue, startTime + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
   osc.start(startTime);
   osc.stop(startTime + duration + 0.05);
 }
 
-// Ноты (частоты) — простая зимняя мелодия в духе колокольчиков
 const melody = [
-  // фраза 1
-  { f: 659.25, t: 0.0,  d: 0.5 }, // E5
-  { f: 659.25, t: 0.5,  d: 0.5 }, // E5
-  { f: 659.25, t: 1.0,  d: 0.5 }, // E5
-  { f: 523.25, t: 1.5,  d: 0.8 }, // C5
-  { f: 659.25, t: 2.3,  d: 0.5 }, // E5
-  { f: 783.99, t: 2.8,  d: 1.0 }, // G5
-  // фраза 2
-  { f: 659.25, t: 3.8,  d: 0.5 }, // E5
-  { f: 587.33, t: 4.3,  d: 0.5 }, // D5
-  { f: 587.33, t: 4.8,  d: 0.5 }, // D5
-  { f: 523.25, t: 5.3,  d: 0.8 }, // C5
-  { f: 659.25, t: 6.1,  d: 0.5 }, // E5
-  { f: 783.99, t: 6.6,  d: 1.0 }, // G5
-  // пауза и повтор
+  { f: 659.25, t: 0.0,  d: 0.5 },
+  { f: 659.25, t: 0.5,  d: 0.5 },
+  { f: 659.25, t: 1.0,  d: 0.5 },
+  { f: 523.25, t: 1.5,  d: 0.8 },
+  { f: 659.25, t: 2.3,  d: 0.5 },
+  { f: 783.99, t: 2.8,  d: 1.0 },
+  { f: 659.25, t: 3.8,  d: 0.5 },
+  { f: 587.33, t: 4.3,  d: 0.5 },
+  { f: 587.33, t: 4.8,  d: 0.5 },
+  { f: 523.25, t: 5.3,  d: 0.8 },
+  { f: 659.25, t: 6.1,  d: 0.5 },
+  { f: 783.99, t: 6.6,  d: 1.0 }
 ];
 const melodyLength = 8.5;
 
 function playMelodyLoop() {
-  if (!audioCtx || musicStarted) return;
-  musicStarted = true;
+  if (!audioCtx || melodyPlaying || !soundOn) return;
+  melodyPlaying = true;
 
   const now = audioCtx.currentTime + 0.1;
   melody.forEach(n => {
-    // основной тон (колокольчик)
-    playNote(n.f, now + n.t, n.d, 0.12, 'sine');
-    // обертон для мягкого звучания
-    playNote(n.f * 2, now + n.t, n.d * 0.8, 0.04, 'triangle');
+    playNote(n.f, now + n.t, n.d, 0.18, 'sine');
+    playNote(n.f * 2, now + n.t, n.d * 0.8, 0.06, 'triangle');
   });
 
-  // подложка — низкие мягкие ноты
   const padNotes = [130.81, 164.81, 196.00, 164.81];
   padNotes.forEach((f, i) => {
-    playNote(f, now + i * 2.1, 2.0, 0.04, 'sine');
+    playNote(f, now + i * 2.1, 2.0, 0.07, 'sine');
   });
 
   musicTimer = setTimeout(() => {
-    musicStarted = false;
+    melodyPlaying = false;
     playMelodyLoop();
   }, melodyLength * 1000);
 }
+
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) {
+    initAudio();
+    melodyPlaying = false;
+    playMelodyLoop();
+  } else {
+    clearTimeout(musicTimer);
+    melodyPlaying = false;
+  }
+});
 
 /* ================== СЦЕНАРИЙ ================== */
 const lines = [
@@ -493,7 +507,6 @@ function startShow() {
   if (started) return;
   started = true;
 
-  // запуск музыки по жесту пользователя
   initAudio();
   playMelodyLoop();
 
